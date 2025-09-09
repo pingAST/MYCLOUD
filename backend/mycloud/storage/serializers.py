@@ -26,16 +26,28 @@ class FileAssetSerializer(serializers.ModelSerializer):
 
 class FileUploadSerializer(serializers.ModelSerializer):
     file = serializers.FileField(write_only=True)
+    owner = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        required=False,
+        write_only=True
+    )
 
     class Meta:
         model = FileAsset
-        fields = ('id', 'file', 'comment')
+        fields = ('id', 'file', 'comment', 'owner')
 
     def create(self, validated_data):
         user = self.context['request'].user
+        owner = validated_data.pop('owner', None)
+
+        if owner is not None and user.is_staff:
+            pass
+        else:
+            owner = user
+
         upfile = validated_data.pop('file')
         asset = FileAsset(
-            owner=user,
+            owner=owner,
             file=upfile,
             original_name=upfile.name,
             display_name=upfile.name,
