@@ -205,24 +205,30 @@ python3 --version
 
 ```bash
 # Создаем директорию, где будем хранить наш проект
-cd /var/www
+cd /var/
+sudo mkdir www
+cd www
 sudo mkdir mycloud
-sudo chown $USER:$USER mycloud
 cd mycloud
 
 # URL на репозиторий
-git clone https://github.com/ваш-пользователь/mycloud.git .
+git clone https://github.com/pingAST/MYCLOUD.git .
+
+cd backend/mycloud
+
+```
+Создайте файл `.env`, выполнив команду `cp .env.example .env`. В созданном файле `.env` замените значения на свои.
+```bash
 
 # Создаёт виртуальное окружение и активирует его
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate # выйти из .env `deactivate`
 
 # Устанавливаем зависимости
 pip install -r requirements.txt
 pip install gunicorn psycopg2-binary
 ```
 
-Создайте файл `.env`, выполнив команду `cp .env.example .env`. В созданном файле `.env` замените значения на свои.
 
 После того, как вы ввели свои значения, примените миграции и соберите статику:
 
@@ -244,19 +250,20 @@ python manage.py runserver 0.0.0.0:8000
 
 ### Шаг 5: Настройка и сборка фронтенда (React/Vite)
 
-Установите Node.js:
+Перейдите в папку фронтенда и установите Node.js:
 
 ```bash
+cd frontend
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash -
 sudo apt-get install -y nodejs
 ```
 
-Перейдите в папку фронтенда и установите зависимости:
+Установите зависимости:
 
 ```bash
-cd frontend
 npm install
 echo "VITE_API_BASE_URL=http://ваш_ip_адрес/api/" > .env
+cat .env
 npm run build
 ```
 
