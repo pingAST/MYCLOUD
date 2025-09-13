@@ -19,6 +19,27 @@ export default function Dashboard() {
     const [ownerInfo, setOwnerInfo] = useState(null);
     const [showOnlyMyFiles, setShowOnlyMyFiles] = useState(true);
 
+    const fallbackCopy = (text) => {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";  // Скрыть от глаз
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            const successful = document.execCommand("copy");
+            if (successful) {
+                setToast("Ссылка скопирована");
+            } else {
+                setToast("Не удалось скопировать ссылку");
+            }
+        } catch (err) {
+            setToast("Ошибка копирования: " + err.message);
+        }
+        document.body.removeChild(textArea);
+    };
+
     const loadFiles = async () => {
         setLoading(true);
         setError(null);
@@ -94,6 +115,7 @@ export default function Dashboard() {
                 (err.response?.data?.detail || "Неизвестная ошибка"));
         }
     };
+
     const fileActions = {
         async updateFile(id, display_name, comment) {
             try {
@@ -117,8 +139,15 @@ export default function Dashboard() {
             try {
                 const r = await api.post(`files/${id}/publish/`);
                 await loadFiles();
-                navigator.clipboard?.writeText(r.data.public_url);
-                setToast("Публичная ссылка скопирована");
+
+                const url = r.data.public_url;
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(url)
+                        .then(() => setToast("Публичная ссылка скопирована"))
+                        .catch(() => fallbackCopy(url));
+                } else {
+                    fallbackCopy(url);
+                }
             } catch (err) {
                 setToast("Ошибка публикации: " + (err.response?.data?.detail || "Неизвестная ошибка"));
             }
@@ -157,8 +186,15 @@ export default function Dashboard() {
             }
         },
         copyLink(url) {
-            navigator.clipboard?.writeText(url);
-            setToast("Ссылка скопирована");
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url)
+                    .then(() => setToast("Ссылка скопирована"))
+                    .catch(() => {
+                        fallbackCopy(url);
+                    });
+            } else {
+                fallbackCopy(url);
+            }
         }
     };
 
@@ -190,7 +226,7 @@ export default function Dashboard() {
             <div className="col-12">
                 {ownerInfo && (
                     <div className="alert alert-info">
-                        Просмотр хранилища пользователя: <strong>{ownerInfo.username}</strong>
+                        Просмотр и загрузка файлов в хранилище пользователя: <strong>{ownerInfo.username}</strong>
                     </div>
                 )}
                 <div className="card p-3 mb-3">
